@@ -3,26 +3,31 @@ const fs = require('fs');
 const path = require('path');
 
 const app = express();
-// Render asigna dinámicamente el puerto mediante process.env.PORT
 const PORT = process.env.PORT || 3000;
 
 app.use(express.json());
 
-// Servir archivos estáticos (HTML, CSS, JS, Imágenes) desde la raíz
+// Servir archivos estáticos (CSS, JS, imágenes) desde la raíz
 app.use(express.static(path.join(__dirname)));
 
-// Endpoint para leer zonas.json en tiempo real
+// === RUTA RAÍZ: Cargar la página principal del kiosco ===
+app.get('/', (req, res) => {
+  res.sendFile(path.join(__dirname, 'index.html'));
+});
+
+// === ENDPOINTS DE LA API ===
 app.get('/api/zonas', (req, res) => {
   const rutaJson = path.join(__dirname, 'data', 'zonas.json');
   fs.readFile(rutaJson, 'utf8', (err, data) => {
     if (err) {
-      return res.status(500).json({ error: 'Error al leer las zonas' });
+      console.error('Error al leer zonas.json:', err);
+      return res.status(500).json({ error: 'No se pudo leer el archivo de zonas.' });
     }
-    res.json(JSON.parse(data));
+    res.setHeader('Content-Type', 'application/json');
+    res.send(data);
   });
 });
 
-// Endpoint para guardar cambios en zonas.json desde el Admin
 app.post('/api/guardar-zonas', (req, res) => {
   const nuevosDatos = req.body;
   const rutaJson = path.join(__dirname, 'data', 'zonas.json');
@@ -32,11 +37,10 @@ app.post('/api/guardar-zonas', (req, res) => {
       console.error('Error al guardar zonas:', err);
       return res.status(500).json({ error: 'No se pudieron guardar los datos.' });
     }
-    console.log('zonas.json actualizado con éxito desde el Admin.');
-    res.json({ mensaje: '¡Datos actualizados con éxito en el Kiosco!' });
+    res.json({ mensaje: '¡Datos actualizados con éxito!' });
   });
 });
 
 app.listen(PORT, () => {
-  console.log(`Servidor del Kiosco activo en el puerto ${PORT}`);
+  console.log(`Servidor activo en el puerto ${PORT}`);
 });
