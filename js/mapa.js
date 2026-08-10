@@ -43,32 +43,48 @@ function crearMarcador({x, y}, claseExtra, contenidoHTML, onClick){
   contenedor.appendChild(marcador);
 }
 
-fetch('../data/zonas.json')
-  .then(res => res.json())
-  .then(datos => {
+// Remplaza el fetch('../data/zonas.json') directo por esta función de carga:
+async function cargarZonas() {
+  const localData = localStorage.getItem('kiosco_zonas');
+  if (localData) {
+    try {
+      return JSON.parse(localData);
+    } catch (e) {
+      console.error('Error al parsear zonas desde localStorage:', e);
+    }
+  }
+  const res = await fetch('../data/zonas.json');
+  return await res.json();
+}
 
+// Inicialización del mapa
+cargarZonas()
+  .then(datos => {
     // Puntos numerados principales (1-20)
-    datos.zonas.forEach(zona => {
-      crearMarcador(
-        zona,
-        `marcador--${zona.tipo}`,
-        zona.id,
-        () => abrirInfo(zona.nombre, zona.tipo, zona.descripcion)
-      );
-    });
+    if (datos.zonas) {
+      datos.zonas.forEach(zona => {
+        crearMarcador(
+          zona,
+          `marcador--${zona.tipo}`,
+          zona.id,
+          () => abrirInfo(zona.nombre, zona.tipo, zona.descripcion)
+        );
+      });
+    }
 
     // Extras: sanitarios y punto romántico
-    datos.extras.forEach(extra => {
-      const icono = extra.tipo === 'romantico' ? '♥' : '🚻';
-      crearMarcador(
-        extra,
-        `marcador--${extra.tipo}`,
-        icono,
-        () => abrirInfo(extra.nombre, extra.tipo, extra.tipo === 'romantico'
-          ? 'Un rincón especial frente al mar, ideal para una foto o un momento romántico.'
-          : 'Sanitarios disponibles para huéspedes.')
-      );
-    });
-
+    if (datos.extras) {
+      datos.extras.forEach(extra => {
+        const icono = extra.tipo === 'romantico' ? '♥' : '🚻';
+        crearMarcador(
+          extra,
+          `marcador--${extra.tipo}`,
+          icono,
+          () => abrirInfo(extra.nombre, extra.tipo, extra.tipo === 'romantico'
+            ? 'Un rincón especial frente al mar, ideal para una foto o un momento romántico.'
+            : 'Sanitarios disponibles para huéspedes.')
+        );
+      });
+    }
   })
   .catch(err => console.error('No se pudieron cargar las zonas del mapa:', err));

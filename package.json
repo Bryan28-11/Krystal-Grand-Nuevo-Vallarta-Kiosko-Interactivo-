@@ -1,0 +1,12 @@
+{
+  "name": "kiosco-krystal-grand",
+  "version": "1.0.0",
+  "description": "Kiosco interactivo para Krystal Grand Nuevo Vallarta",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js"
+  },
+  "dependencies": {
+    "express": "^4.18.2"
+  }
+}

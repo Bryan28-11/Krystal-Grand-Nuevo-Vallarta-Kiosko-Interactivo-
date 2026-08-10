@@ -1,4 +1,23 @@
 // === main.js ===
+
+// Acceso oculto al Admin mediante 5 clics rápidos en el reloj o título
+let clickCount = 0;
+let clickTimer = null;
+
+const brandName = document.querySelector('.brand-name');
+if (brandName) {
+  brandName.addEventListener('click', () => {
+    clickCount++;
+    clearTimeout(clickTimer);
+    
+    if (clickCount >= 5) {
+      window.location.href = 'pages/admin.html';
+      clickCount = 0;
+    } else {
+      clickTimer = setTimeout(() => { clickCount = 0; }, 2000);
+    }
+  });
+}
 // Lógica general del kiosco: reloj y navegación entre secciones
 
 // Reloj en la barra superior

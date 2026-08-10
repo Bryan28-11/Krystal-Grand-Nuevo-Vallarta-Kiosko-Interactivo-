@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <title>Panel de Administración · Krystal Grand</title>
+  <link rel="stylesheet" href="../css/style.css">
+  <style>
+    body { overflow-y: auto; padding: 20px; }
+    .admin-card { background: white; padding: 25px; border-radius: 12px; max-width: 900px; margin: 0 auto; }
+    textarea { width: 100%; font-family: monospace; font-size: 14px; padding: 10px; border-radius: 8px; border: 1px solid #ccc; }
+    .btn-guardar { background: var(--verde-profundo); color: white; padding: 12px 24px; border: none; border-radius: 8px; font-weight: bold; cursor: pointer; margin-top: 15px; }
+  </style>
+</head>
+<body>
+  <div class="admin-card">
+    <h2>Panel de Administración de Zonas</h2>
+    <p>Modifica el contenido de <code>zonas.json</code>. Al hacer clic en guardar, los cambios se reflejarán inmediatamente en la TV táctil.</p>
+    <br>
+    <textarea id="jsonEditor" rows="22"></textarea>
+    <br>
+    <button class="btn-guardar" id="btnGuardar">Guardar Cambios en la TV</button>
+  </div>
+
+  <script>
+    // Cargar datos actuales desde el servidor
+    fetch('../data/zonas.json')
+      .then(res => res.json())
+      .then(data => {
+        document.getElementById('jsonEditor').value = JSON.stringify(data, null, 2);
+      });
+
+    // Guardar cambios directamente en el servidor
+    document.getElementById('btnGuardar').addEventListener('click', async () => {
+      try {
+        const contenido = JSON.parse(document.getElementById('jsonEditor').value);
+        const res = await fetch('/api/guardar-zonas', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(contenido)
+        });
+        const resultado = await res.json();
+        alert(resultado.mensaje);
+      } catch (err) {
+        alert('Error: Verifique que el JSON esté bien escrito.');
+      }
+    });
+  </script>
+</body>
+</html>
