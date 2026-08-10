@@ -1,43 +1,91 @@
-const ADMIN_PIN = "1234"; // Cambiar por clave o lógica deseada
+// === admin.js ===
+let datosCompletos = { zonas: [], extras: [] };
+let zonaSeleccionadaId = null;
 
-document.getElementById('btn-login').addEventListener('click', () => {
-  const pin = document.getElementById('pin-input').value;
-  if (pin === ADMIN_PIN) {
-    document.getElementById('login-container').style.display = 'none';
-    document.getElementById('admin-panel').style.display = 'block';
-    cargarDatos();
-  } else {
-    alert('PIN incorrecto');
-  }
-});
+const selectZona = document.getElementById('selectZona');
+const inputNombre = document.getElementById('zonaNombre');
+const selectTipo = document.getElementById('zonaTipo');
+const inputDesc = document.getElementById('zonaDesc');
+const formZona = document.getElementById('formZona');
+const statusMsg = document.getElementById('statusMsg');
 
-async function cargarDatos() {
-  const localData = localStorage.getItem('kiosco_zonas');
-  if (localData) {
-    document.getElementById('json-editor').value = localData;
-  } else {
-    const res = await fetch('../data/zonas.json');
-    const data = await res.json();
-    document.getElementById('json-editor').value = JSON.stringify(data, null, 2);
+// 1. Cargar las zonas desde el servidor
+async function cargarZonasAdmin() {
+  try {
+    const res = await fetch('/api/zonas');
+    datosCompletos = await res.json();
+
+    selectZona.innerHTML = '';
+    datosCompletos.zonas.forEach(zona => {
+      const option = document.createElement('option');
+      option.value = zona.id;
+      option.textContent = `${zona.id}. ${zona.nombre}`;
+      selectZona.appendChild(option);
+    });
+
+    // Cargar la primera zona por defecto
+    if (datosCompletos.zonas.length > 0) {
+      cargarDatosEnFormulario(datosCompletos.zonas[0].id);
+    }
+  } catch (err) {
+    statusMsg.style.color = 'red';
+    statusMsg.textContent = 'Error al cargar los datos del servidor.';
   }
 }
 
-document.getElementById('btn-save').addEventListener('click', () => {
+// 2. Llenar los campos con los datos de la zona elegida
+function cargarDatosEnFormulario(id) {
+  zonaSeleccionadaId = Number(id);
+  const zona = datosCompletos.zonas.find(z => z.id === zonaSeleccionadaId);
+
+  if (zona) {
+    inputNombre.value = zona.nombre;
+    selectTipo.value = zona.tipo;
+    inputDesc.value = zona.descripcion;
+  }
+}
+
+// Escuchar cambios en el menú desplegable
+selectZona.addEventListener('change', (e) => {
+  cargarDatosEnFormulario(e.target.value);
+});
+
+// 3. Guardar cambios en el servidor Node.js (Render)
+formZona.addEventListener('submit', async (e) => {
+  e.preventDefault();
+
+  // Actualizar la zona modificada en la memoria local del script
+  const zonaIndex = datosCompletos.zonas.findIndex(z => z.id === zonaSeleccionadaId);
+  if (zonaIndex !== -1) {
+    datosCompletos.zonas[zonaIndex].nombre = inputNombre.value;
+    datosCompletos.zonas[zonaIndex].tipo = selectTipo.value;
+    datosCompletos.zonas[zonaIndex].descripcion = inputDesc.value;
+  }
+
+  statusMsg.style.color = '#1C6E68';
+  statusMsg.textContent = 'Guardando en la TV...';
+
   try {
-    const parsed = JSON.parse(document.getElementById('json-editor').value);
-    localStorage.setItem('kiosco_zonas', JSON.stringify(parsed));
-    alert('Datos guardados localmente');
-  } catch (e) {
-    alert('Error: El formato JSON no es válido.');
+    const res = await fetch('/api/guardar-zonas', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(datosCompletos)
+    });
+
+    const respuesta = await res.json();
+    if (res.ok) {
+      statusMsg.style.color = 'green';
+      statusMsg.textContent = '¡Cambios guardados con éxito en la TV!';
+      // Actualizar el texto del selector por si cambió el nombre de la zona
+      selectZona.options[selectZona.selectedIndex].textContent = `${zonaSeleccionadaId}. ${inputNombre.value}`;
+    } else {
+      throw new Error(respuesta.error);
+    }
+  } catch (err) {
+    statusMsg.style.color = 'red';
+    statusMsg.textContent = 'Error al guardar los cambios.';
   }
 });
 
-document.getElementById('btn-export').addEventListener('click', () => {
-  const data = document.getElementById('json-editor').value;
-  const blob = new Blob([data], { type: 'application/json' });
-  const url = URL.createObjectURL(blob);
-  const a = document.createElement('a');
-  a.href = url;
-  a.download = 'zonas.json';
-  a.click();
-});
+// Inicializar
+cargarZonasAdmin();

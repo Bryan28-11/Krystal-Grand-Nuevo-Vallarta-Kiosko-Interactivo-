@@ -2,48 +2,63 @@
 <html lang="es">
 <head>
   <meta charset="UTF-8">
-  <title>Panel de Administración · Krystal Grand</title>
+  <title>Panel Admin · Krystal Grand Nuevo Vallarta</title>
   <link rel="stylesheet" href="../css/style.css">
   <style>
-    body { overflow-y: auto; padding: 20px; }
-    .admin-card { background: white; padding: 25px; border-radius: 12px; max-width: 900px; margin: 0 auto; }
-    textarea { width: 100%; font-family: monospace; font-size: 14px; padding: 10px; border-radius: 8px; border: 1px solid #ccc; }
-    .btn-guardar { background: var(--verde-profundo); color: white; padding: 12px 24px; border: none; border-radius: 8px; font-weight: bold; cursor: pointer; margin-top: 15px; }
+    body { overflow-y: auto; background: var(--arena); padding: 2rem 1rem; }
+    .admin-container { max-width: 900px; margin: 0 auto; background: var(--blanco); border-radius: 16px; padding: 2rem; box-shadow: 0 10px 30px rgba(0,0,0,0.1); }
+    h2 { font-family: var(--display); color: var(--verde-profundo); margin-bottom: 1.5rem; }
+    .form-group { margin-bottom: 1.2rem; display: flex; flex-direction: column; gap: 0.4rem; }
+    label { font-weight: 700; font-size: 0.9rem; color: var(--texto); }
+    select, input, textarea { padding: 0.8rem; border: 1px solid #ccc; border-radius: 8px; font-family: var(--sans); font-size: 1rem; }
+    .btn-submit { background: var(--verde-profundo); color: var(--blanco); border: none; padding: 1rem 2rem; border-radius: 10px; font-weight: bold; cursor: pointer; margin-top: 1rem; width: 100%; font-size: 1.1rem; }
+    .btn-submit:hover { opacity: 0.9; }
+    .status-msg { margin-top: 1rem; text-align: center; font-weight: bold; }
   </style>
 </head>
 <body>
-  <div class="admin-card">
-    <h2>Panel de Administración de Zonas</h2>
-    <p>Modifica el contenido de <code>zonas.json</code>. Al hacer clic en guardar, los cambios se reflejarán inmediatamente en la TV táctil.</p>
-    <br>
-    <textarea id="jsonEditor" rows="22"></textarea>
-    <br>
-    <button class="btn-guardar" id="btnGuardar">Guardar Cambios en la TV</button>
+
+  <div class="admin-container">
+    <h2>Administrador de Zonas del Kiosco</h2>
+
+    <!-- Selector de zona a editar -->
+    <div class="form-group">
+      <label for="selectZona">Selecciona la Zona a modificar:</label>
+      <select id="selectZona">
+        <option value="">Cargando zonas...</option>
+      </select>
+    </div>
+
+    <hr style="margin: 1.5rem 0; border: 0; border-top: 1px solid #eee;">
+
+    <!-- Formulario visual -->
+    <form id="formZona">
+      <div class="form-group">
+        <label for="zonaNombre">Nombre de la Zona:</label>
+        <input type="text" id="zonaNombre" required>
+      </div>
+
+      <div class="form-group">
+        <label for="zonaTipo">Tipo / Categoría:</label>
+        <select id="zonaTipo" required>
+          <option value="servicio">Servicio</option>
+          <option value="restaurante">Restaurante</option>
+          <option value="bar">Bar</option>
+          <option value="alberca">Alberca</option>
+          <option value="actividad">Actividad</option>
+        </select>
+      </div>
+
+      <div class="form-group">
+        <label for="zonaDesc">Descripción:</label>
+        <textarea id="zonaDesc" rows="4" required></textarea>
+      </div>
+
+      <button type="submit" class="btn-submit">Guardar Cambios en la TV</button>
+      <div id="statusMsg" class="status-msg"></div>
+    </form>
   </div>
 
-  <script>
-    // Cargar datos actuales desde el servidor
-    fetch('../data/zonas.json')
-      .then(res => res.json())
-      .then(data => {
-        document.getElementById('jsonEditor').value = JSON.stringify(data, null, 2);
-      });
-
-    // Guardar cambios directamente en el servidor
-    document.getElementById('btnGuardar').addEventListener('click', async () => {
-      try {
-        const contenido = JSON.parse(document.getElementById('jsonEditor').value);
-        const res = await fetch('/api/guardar-zonas', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify(contenido)
-        });
-        const resultado = await res.json();
-        alert(resultado.mensaje);
-      } catch (err) {
-        alert('Error: Verifique que el JSON esté bien escrito.');
-      }
-    });
-  </script>
+  <script src="../js/admin.js"></script>
 </body>
 </html>
